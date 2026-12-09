@@ -1,6 +1,97 @@
-"use strict";Object.defineProperty(exports,"__esModule",{value:!0}),exports["default"]=void 0;function _typeof(a){"@babel/helpers - typeof";return _typeof="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(a){return typeof a}:function(a){return a&&"function"==typeof Symbol&&a.constructor===Symbol&&a!==Symbol.prototype?"symbol":typeof a},_typeof(a)}function _interopRequireWildcard(a,b){if("function"==typeof WeakMap)var c=new WeakMap,d=new WeakMap;return(_interopRequireWildcard=function(a,b){if(!b&&a&&a.__esModule)return a;var e,g,h={__proto__:null,default:a};if(null===a||"object"!=_typeof(a)&&"function"!=typeof a)return h;if(e=b?d:c){if(e.has(a))return e.get(a);e.set(a,h)}for(var f in a)"default"!=f&&{}.hasOwnProperty.call(a,f)&&((g=(e=Object.defineProperty)&&Object.getOwnPropertyDescriptor(a,f))&&(g.get||g.set)?e(h,f,g):h[f]=a[f]);return h})(a,b)}/*!
+/*!
  * (c) Christian Gripp <mail@core23.de>
  *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
- */function MatomoGraph(a,b){var c=a.querySelector("table");if(null!==c){var d=[],e=[],f=function a(){d=[],e=[],Array.from(c.querySelector("thead tr").children).forEach(function(a,b){0<b&&e.push({label:a.textContent,rows:[]})}),c.querySelectorAll("tbody tr").forEach(function(a){Array.from(a.children).forEach(function(a,b){if(0<b){var c;e[b-1].rows.push(parseInt(null!==(c=a.textContent)&&void 0!==c?c:"0"))}else d.push(a.textContent)})})},g=function f(){var g=["#4dc9f6","#f67019","#f53794","#537bc4","#acc236","#166a8f","#00a950","#58595b","#8549ba"],h=document.createElement("canvas");h.width=600,h.height=300,a.append(h);var i=[];e.forEach(function(a,b){i.push({data:a.rows,yAxisID:2>b?"y":"y1",label:a.label,backgroundColor:g[b%g.length],borderColor:g[b%g.length],borderWidth:1,fill:!1})}),Promise.resolve().then(function(){return _interopRequireWildcard(require("chart.js/auto"))}).then(function(a){var c=a["default"];new c(h,{type:"line",data:{labels:d,datasets:i},options:{responsive:b,plugins:{tooltip:{mode:"index",intersect:!1}},hover:{mode:"nearest",intersect:!0},scales:{y:{type:"linear",display:!0,position:"left"},y1:{type:"linear",display:!0,position:"right",grid:{drawOnChartArea:!1}}}}})}),c.classList.add("hidden")};return f(),g(),this}}var _default=exports["default"]=MatomoGraph;
+ */
+
+function MatomoGraph(element, responsive) {
+  const table = element.querySelector('table');
+  if (table === null) {
+    return;
+  }
+  let labels = [];
+  let data = [];
+  const fetchData = () => {
+    labels = [];
+    data = [];
+    Array.from(table.querySelector('thead tr').children).forEach((item, index) => {
+      if (index > 0) data.push({
+        label: item.textContent,
+        rows: []
+      });
+    });
+    table.querySelectorAll('tbody tr').forEach(rowItem => {
+      Array.from(rowItem.children).forEach((item, index) => {
+        if (index > 0) {
+          data[index - 1].rows.push(parseInt(item.textContent ?? '0'));
+        } else {
+          labels.push(item.textContent);
+        }
+      });
+    });
+  };
+  const createGraph = () => {
+    const colors = ['#4dc9f6', '#f67019', '#f53794', '#537bc4', '#acc236', '#166a8f', '#00a950', '#58595b', '#8549ba'];
+    const canvas = document.createElement('canvas');
+    canvas.width = 600;
+    canvas.height = 300;
+    element.append(canvas);
+    const datasets = [];
+    data.forEach((item, index) => {
+      datasets.push({
+        data: item.rows,
+        yAxisID: index < 2 ? 'y' : 'y1',
+        label: item.label,
+        backgroundColor: colors[index % colors.length],
+        borderColor: colors[index % colors.length],
+        borderWidth: 1,
+        fill: false
+      });
+    });
+    import('chart.js/auto').then(({
+      default: Chart
+    }) => {
+      new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: datasets
+        },
+        options: {
+          responsive: responsive,
+          plugins: {
+            tooltip: {
+              mode: 'index',
+              intersect: false
+            }
+          },
+          hover: {
+            mode: 'nearest',
+            intersect: true
+          },
+          scales: {
+            y: {
+              type: 'linear',
+              display: true,
+              position: 'left'
+            },
+            y1: {
+              type: 'linear',
+              display: true,
+              position: 'right',
+              grid: {
+                drawOnChartArea: false
+              }
+            }
+          }
+        }
+      });
+    });
+    table.classList.add('hidden');
+  };
+  fetchData();
+  createGraph();
+  return this;
+}
+export default MatomoGraph;
