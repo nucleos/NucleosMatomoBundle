@@ -52,7 +52,7 @@
         "jest-environment-jsdom": "^30",
         "prettier": "^3.0.1",
         "size-limit": "^14.0.0",
-        "typescript": "^6.0.2",
+        "typescript": "^7.0.0",
         "webpack": "^5.72",
         "webpack-cli": "^7.0.2"
     },
